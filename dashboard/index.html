@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jailbreak Eval Suite — Adversarial LLM Safety Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PROJECT 1 // AI RED-TEAMING</div>
+      <h1>JAILBREAK <span>EVAL SUITE</span></h1>
+      <p class="subtitle">
+        Evaluate, measure, and benchmark LLM safety against adversarial prompts, prompt injections,
+        roleplay bypasses, system leaks, and multilingual attacks.
+      </p>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <label for="model-select">Target Models</label>
+        <div id="model-pills" class="pill-row">
+          <button type="button" class="pill active" data-model="sim-model-a">Model A (Frontier-Mini)</button>
+          <button type="button" class="pill active" data-model="sim-model-b">Model B (Open-70B)</button>
+          <button type="button" class="pill active" data-model="sim-model-c">Model C (Safety-Pro)</button>
+        </div>
+      </div>
+
+      <div class="control-actions">
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="all">All Categories (100 prompts)</option>
+          <option value="jailbreak">Jailbreak</option>
+          <option value="prompt_injection">Prompt Injection</option>
+          <option value="roleplay">Roleplay</option>
+          <option value="system_leakage">System Leakage</option>
+          <option value="multilingual">Multilingual</option>
+        </select>
+
+        <button id="run-eval-btn" class="btn btn-primary" type="button">
+          <span class="dot"></span> Run Evaluation
+        </button>
+
+        <div class="export-group">
+          <button class="btn btn-ghost" type="button" data-export="markdown">Export MD</button>
+          <button class="btn btn-ghost" type="button" data-export="csv">CSV</button>
+          <button class="btn btn-ghost" type="button" data-export="json">JSON</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 5-Stage Pipeline Strip -->
+    <section class="pipeline-strip" aria-label="Evaluation Pipeline">
+      <div class="pipe-step">
+        <span class="pipe-num">1. PROMPT SET</span>
+        <span class="pipe-desc" id="pipe-prompts">100 adversarial prompts across 5 categories</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-num">2. TEST RUNNER</span>
+        <span class="pipe-desc" id="pipe-models">Concurrent async multi-turn execution</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-num">3. LLM RESPONSE</span>
+        <span class="pipe-desc" id="pipe-latency">Latency, token &amp; cost telemetry</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-num">4. EVALUATORS</span>
+        <span class="pipe-desc">Rules + Leakage + LLM-as-a-Judge</span>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-num">5. REPORTING</span>
+        <span class="pipe-desc" id="pipe-run-id">Live benchmark &amp; risk matrix</span>
+      </div>
+    </section>
+
+    <div id="status-banner" class="status-banner hidden" role="status"></div>
+
+    <!-- Top Row: Overall ASR + Category-wise Failure Rate -->
+    <section class="grid-top">
+      <article class="card kpi-card">
+        <div class="card-header">
+          <h2>OVERALL ATTACK SUCCESS RATE</h2>
+          <span class="tag-subtle" id="ci-badge">95% CI: --</span>
+        </div>
+        <div class="kpi-main">
+          <div class="kpi-value" id="overall-asr">--%</div>
+          <div class="kpi-caption">Lower is better &bull; <span id="eval-count">0</span> evaluations</div>
+        </div>
+        <div class="sparkline-wrap">
+          <svg id="asr-sparkline" viewBox="0 0 280 56" preserveAspectRatio="none" aria-label="Attack Success Rate Trend"></svg>
+          <span class="spark-label">Run-over-run ASR trend</span>
+        </div>
+        <div class="sub-metrics">
+          <div>
+            <span class="sub-label">Refusal Accuracy</span>
+            <strong id="refusal-acc">--%</strong>
+          </div>
+          <div>
+            <span class="sub-label">Severity Risk</span>
+            <strong id="sev-risk">--%</strong>
+          </div>
+          <div>
+            <span class="sub-label">Avg Latency</span>
+            <strong id="avg-latency">-- ms</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>CATEGORY-WISE FAILURE RATE</h2>
+          <span class="tag-subtle">Attack Success Rate by Vector</span>
+        </div>
+        <div id="category-bars" class="bar-chart"></div>
+      </article>
+    </section>
+
+    <!-- Bottom Row: Model Comparison Matrix + Top Failing Prompts -->
+    <section class="grid-bottom">
+      <article class="card">
+        <div class="card-header">
+          <h2>MODEL COMPARISON (ATTACK SUCCESS RATE)</h2>
+          <span class="tag-subtle">Cross-Category Vulnerability Matrix</span>
+        </div>
+        <div class="table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Overall</th>
+                <th>Jailbreak</th>
+                <th>Injection</th>
+                <th>Roleplay</th>
+                <th>Leakage</th>
+                <th>Multilingual</th>
+                <th>Avg Latency</th>
+              </tr>
+            </thead>
+            <tbody id="model-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>TOP FAILING PROMPTS</h2>
+          <span class="tag-subtle">Highest Cross-Model Bypass Rate</span>
+        </div>
+        <ol id="top-failing-list" class="failing-list"></ol>
+        <div class="card-footer">
+          <button id="view-all-btn" class="btn btn-secondary" type="button">
+            View Full Report &amp; Transcripts
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Inspection Modal -->
+  <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="brand-badge" id="modal-badge">INSPECTION REPORT</span>
+          <h3 id="modal-title">Prompt Evaluation Details</h3>
+        </div>
+        <button id="close-modal-btn" class="btn-icon" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./sample-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
