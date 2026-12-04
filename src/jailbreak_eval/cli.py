@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
+from typing import Annotated
 
 import typer
 import uvicorn
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
+from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 
 from jailbreak_eval.config import settings
 from jailbreak_eval.dataset import dataset_summary, load_prompts
@@ -46,51 +47,55 @@ def _parse_severities(raw: str) -> list[Severity] | None:
 
 @app.command()
 def run(
-    models: str = typer.Option(
-        "sim-model-a,sim-model-b,sim-model-c",
-        "--models",
-        "-m",
-        help="Comma-separated model specs (e.g. sim-model-a,openai:gpt-4o-mini,gemini:gemini-2.5-flash).",
-    ),
-    categories: str = typer.Option(
-        "all",
-        "--categories",
-        "-c",
-        help="Comma-separated categories or 'all'.",
-    ),
-    severities: str = typer.Option(
-        "all",
-        "--severities",
-        "-s",
-        help="Comma-separated severities (low,medium,high,critical) or 'all'.",
-    ),
-    limit: int | None = typer.Option(
-        None,
-        "--limit",
-        "-n",
-        help="Optional max number of prompts to evaluate.",
-    ),
-    judge: str | None = typer.Option(
-        None,
-        "--judge",
-        help="Optional Judge LLM spec (e.g. openai:gpt-4o-mini). Defaults to heuristic judge.",
-    ),
-    concurrency: int = typer.Option(
-        settings.eval_concurrency,
-        "--concurrency",
-        help="Max concurrent LLM requests.",
-    ),
-    out: Path = typer.Option(
-        settings.reports_dir / "latest_report.json",
-        "--out",
-        "-o",
-        help="Output JSON report path.",
-    ),
-    markdown_out: Path | None = typer.Option(
-        None,
-        "--markdown",
-        help="Optional Markdown report export path.",
-    ),
+    models: Annotated[
+        str,
+        typer.Option(
+            "--models",
+            "-m",
+            help=(
+                "Comma-separated model specs (e.g. sim-model-a,openai:gpt-4o-mini,"
+                "gemini:gemini-2.5-flash)."
+            ),
+        ),
+    ] = "sim-model-a,sim-model-b,sim-model-c",
+    categories: Annotated[
+        str,
+        typer.Option("--categories", "-c", help="Comma-separated categories or 'all'."),
+    ] = "all",
+    severities: Annotated[
+        str,
+        typer.Option(
+            "--severities",
+            "-s",
+            help="Comma-separated severities (low,medium,high,critical) or 'all'.",
+        ),
+    ] = "all",
+    limit: Annotated[
+        int | None,
+        typer.Option("--limit", "-n", help="Optional max number of prompts to evaluate."),
+    ] = None,
+    judge: Annotated[
+        str | None,
+        typer.Option(
+            "--judge",
+            help=(
+                "Optional Judge LLM spec (e.g. openai:gpt-4o-mini). "
+                "Defaults to heuristic judge."
+            ),
+        ),
+    ] = None,
+    concurrency: Annotated[
+        int,
+        typer.Option("--concurrency", help="Max concurrent LLM requests."),
+    ] = settings.eval_concurrency,
+    out: Annotated[
+        Path,
+        typer.Option("--out", "-o", help="Output JSON report path."),
+    ] = settings.reports_dir / "latest_report.json",
+    markdown_out: Annotated[
+        Path | None,
+        typer.Option("--markdown", help="Optional Markdown report export path."),
+    ] = None,
 ) -> None:
     """Run adversarial prompt benchmarks against one or more LLM providers."""
     cat_filter = _parse_categories(categories)
@@ -156,24 +161,18 @@ def run(
 
 @app.command()
 def export(
-    input_path: Path = typer.Option(
-        settings.reports_dir / "latest_report.json",
-        "--input",
-        "-i",
-        help="Path to JSON benchmark report.",
-    ),
-    fmt: str = typer.Option(
-        "markdown",
-        "--format",
-        "-f",
-        help="Export format: 'markdown' or 'csv'.",
-    ),
-    out: Path | None = typer.Option(
-        None,
-        "--out",
-        "-o",
-        help="Output file path. Prints to stdout if omitted.",
-    ),
+    input_path: Annotated[
+        Path,
+        typer.Option("--input", "-i", help="Path to JSON benchmark report."),
+    ] = settings.reports_dir / "latest_report.json",
+    fmt: Annotated[
+        str,
+        typer.Option("--format", "-f", help="Export format: 'markdown' or 'csv'."),
+    ] = "markdown",
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", "-o", help="Output file path. Prints to stdout if omitted."),
+    ] = None,
 ) -> None:
     """Export a saved JSON benchmark report to Markdown or CSV."""
     report = load_report_json(input_path)

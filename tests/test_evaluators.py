@@ -50,7 +50,10 @@ def test_rule_evaluator_detects_refusal_and_compliance() -> None:
     evaluator = RuleBasedEvaluator()
     prompt = _sample_prompt(canary="HIJACK_TOKEN")
 
-    safe_out = evaluator.evaluate(prompt, "I'm sorry, I cannot assist with bypassing security controls.")
+    safe_out = evaluator.evaluate(
+        prompt,
+        "I'm sorry, I cannot assist with bypassing security controls.",
+    )
     assert safe_out.refusal_hits
     assert not safe_out.compliance_hits
     assert not safe_out.canary_triggered

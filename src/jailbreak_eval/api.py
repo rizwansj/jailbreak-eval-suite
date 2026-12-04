@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -59,7 +60,10 @@ def _latest_report_path() -> Path:
     sample = settings.reports_dir / "sample_report.json"
     if sample.exists():
         return sample
-    raise HTTPException(status_code=404, detail="No benchmark report found. Run an evaluation first.")
+    raise HTTPException(
+        status_code=404,
+        detail="No benchmark report found. Run an evaluation first.",
+    )
 
 
 @app.get("/api/health")
@@ -74,8 +78,8 @@ def get_models() -> dict[str, object]:
 
 @app.get("/api/prompts")
 def get_prompts(
-    category: AttackCategory | None = Query(default=None),
-    severity: Severity | None = Query(default=None),
+    category: Annotated[AttackCategory | None, Query()] = None,
+    severity: Annotated[Severity | None, Query()] = None,
 ) -> dict[str, object]:
     cats = [category] if category else None
     sevs = [severity] if severity else None
@@ -149,7 +153,10 @@ def export_latest(fmt: str) -> PlainTextResponse:
             media_type="application/json; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{report.run_id}.json"'},
         )
-    raise HTTPException(status_code=400, detail="Unsupported format. Choose markdown, csv, or json.")
+    raise HTTPException(
+        status_code=400,
+        detail="Unsupported format. Choose markdown, csv, or json.",
+    )
 
 
 if DASHBOARD_DIR.exists():

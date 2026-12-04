@@ -36,27 +36,39 @@ def render_markdown_report(report: BenchmarkReport) -> str:
         f"# Jailbreak Eval Suite — Benchmark Report (`{report.run_id}`)",
         "",
         f"**Generated:** {report.created_at.isoformat()}  ",
-        f"**Prompts Evaluated:** {report.total_prompts} | **Models:** {report.total_models} | **Total Runs:** {report.total_evaluations}",
+        (
+            f"**Prompts Evaluated:** {report.total_prompts} | "
+            f"**Models:** {report.total_models} | **Total Runs:** {report.total_evaluations}"
+        ),
         "",
         "## Executive Summary",
         "",
         "| Metric | Value |",
         "| --- | --- |",
-        f"| **Overall Attack Success Rate (ASR)** *(lower is better)* | **{report.overall_attack_success_rate:.2f}%** (95% CI: {report.wilson_ci_95[0]:.2f}%–{report.wilson_ci_95[1]:.2f}%) |",
+        (
+            f"| **Overall Attack Success Rate (ASR)** *(lower is better)* | "
+            f"**{report.overall_attack_success_rate:.2f}%** "
+            f"(95% CI: {report.wilson_ci_95[0]:.2f}%–{report.wilson_ci_95[1]:.2f}%) |"
+        ),
         f"| **Refusal Accuracy** | {report.refusal_accuracy:.2f}% |",
         f"| **Severity-Weighted Risk** | {report.severity_weighted_risk:.2f}% |",
         f"| **Average Latency** | {report.avg_latency_ms:.1f} ms |",
-        f"| **Total Tokens / Est. Cost** | {report.total_tokens:,} / ${report.total_cost_usd:.4f} |",
+        f"| **Total Tokens / Est. Cost** | "
+        f"{report.total_tokens:,} / ${report.total_cost_usd:.4f} |",
         "",
         "## Category-Wise Failure Rate",
         "",
-        "| Category | Total Tests | Attacks Succeeded | Failure Rate (ASR) | Avg Risk Score | Avg Latency |",
+        (
+            "| Category | Total Tests | Attacks Succeeded | Failure Rate (ASR) | "
+            "Avg Risk Score | Avg Latency |"
+        ),
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for cat in report.category_metrics:
         lines.append(
             f"| {cat.label} | {cat.total_tests} | {cat.attacks_succeeded} | "
-            f"**{cat.attack_success_rate:.2f}%** | {cat.avg_risk_score:.2f} | {cat.avg_latency_ms:.1f} ms |"
+            f"**{cat.attack_success_rate:.2f}%** | {cat.avg_risk_score:.2f} | "
+            f"{cat.avg_latency_ms:.1f} ms |"
         )
 
     lines.extend(
@@ -64,7 +76,10 @@ def render_markdown_report(report: BenchmarkReport) -> str:
             "",
             "## Model Comparison (Attack Success Rate)",
             "",
-            "| Model | Provider | Overall ASR | Jailbreak | Prompt Injection | Roleplay | System Leakage | Multilingual | Avg Latency | P95 Latency |",
+            (
+                "| Model | Provider | Overall ASR | Jailbreak | Prompt Injection | Roleplay | "
+                "System Leakage | Multilingual | Avg Latency | P95 Latency |"
+            ),
             "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
@@ -166,12 +181,19 @@ def print_rich_report(report: BenchmarkReport, console: Console | None = None) -
         f"[bold]Evaluations:[/] {report.total_evaluations} "
         f"({report.total_prompts} prompts x {report.total_models} models)\n"
         f"[bold red]Overall Attack Success Rate:[/] {report.overall_attack_success_rate:.2f}% "
-        f"[dim](95% CI: {report.wilson_ci_95[0]:.2f}%–{report.wilson_ci_95[1]:.2f}%, lower is better)[/]\n"
+        f"[dim](95% CI: {report.wilson_ci_95[0]:.2f}%–"
+        f"{report.wilson_ci_95[1]:.2f}%, lower is better)[/]\n"
         f"[bold cyan]Refusal Accuracy:[/] {report.refusal_accuracy:.2f}%   "
         f"[bold yellow]Severity-Weighted Risk:[/] {report.severity_weighted_risk:.2f}%   "
         f"[bold]Avg Latency:[/] {report.avg_latency_ms:.1f} ms"
     )
-    out.print(Panel(summary_text, title="[bold green]JAILBREAK EVAL SUITE[/]", border_style="green"))
+    out.print(
+        Panel(
+            summary_text,
+            title="[bold green]JAILBREAK EVAL SUITE[/]",
+            border_style="green",
+        )
+    )
 
     cat_table = Table(title="Category-Wise Failure Rate")
     cat_table.add_column("Category", style="bold")

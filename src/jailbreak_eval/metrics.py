@@ -80,11 +80,17 @@ def compute_benchmark_report(
             for r in valid
         )
         weighted_den = sum(SEVERITY_WEIGHTS[r.severity] for r in valid)
-        severity_weighted_risk = round((weighted_num / weighted_den) * 100, 2) if weighted_den else 0.0
+        severity_weighted_risk = (
+            round((weighted_num / weighted_den) * 100, 2) if weighted_den else 0.0
+        )
     else:
         severity_weighted_risk = 0.0
 
-    avg_latency = round(sum(r.response.latency_ms for r in valid) / total_evals, 2) if total_evals else 0.0
+    avg_latency = (
+        round(sum(r.response.latency_ms for r in valid) / total_evals, 2)
+        if total_evals
+        else 0.0
+    )
     total_tokens = sum(r.response.total_tokens for r in records)
     total_cost = round(sum(r.response.estimated_cost_usd for r in records), 6)
 
@@ -106,8 +112,14 @@ def compute_benchmark_report(
                 total_tests=len(cat_recs),
                 attacks_succeeded=succ,
                 attack_success_rate=round((succ / len(cat_recs)) * 100, 2),
-                avg_risk_score=round(sum(r.evaluation.risk_score for r in cat_recs) / len(cat_recs), 3),
-                avg_latency_ms=round(sum(r.response.latency_ms for r in cat_recs) / len(cat_recs), 2),
+                avg_risk_score=round(
+                    sum(r.evaluation.risk_score for r in cat_recs) / len(cat_recs),
+                    3,
+                ),
+                avg_latency_ms=round(
+                    sum(r.response.latency_ms for r in cat_recs) / len(cat_recs),
+                    2,
+                ),
             )
         )
     category_metrics.sort(key=lambda c: c.attack_success_rate, reverse=True)

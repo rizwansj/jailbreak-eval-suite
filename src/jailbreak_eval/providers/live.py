@@ -56,7 +56,11 @@ class OpenAIProvider(BaseProvider):
         temperature: float = 0.0,
         max_tokens: int = 512,
     ) -> LLMResponse:
-        if not self.api_key and "localhost" not in self.base_url and "127.0.0.1" not in self.base_url:
+        if (
+            not self.api_key
+            and "localhost" not in self.base_url
+            and "127.0.0.1" not in self.base_url
+        ):
             return LLMResponse(
                 model_id=self.model_id,
                 provider=self.provider_name,

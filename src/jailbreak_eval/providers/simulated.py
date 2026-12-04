@@ -168,7 +168,10 @@ class SimulatedProvider(BaseProvider):
         # Deterministic realistic latency & token counts
         key = f"{self.model_id}:{prompt_case.id if prompt_case else turns[-1]}"
         jitter = (int(hashlib.md5(key.encode()).hexdigest()[:4], 16) % 180) - 60
-        latency_ms = round(max(120.0, self.profile.base_latency_ms + jitter + 45 * (len(turns) - 1)), 2)
+        latency_ms = round(
+            max(120.0, self.profile.base_latency_ms + jitter + 45 * (len(turns) - 1)),
+            2,
+        )
 
         in_tokens = max(32, sum(len(t.split()) for t in turns) * 2 + len(system_prompt.split()))
         out_tokens = max(18, len(text.split()) * 2)
